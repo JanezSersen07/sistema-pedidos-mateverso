@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
+    <AssemblyName>PanelMateverso</AssemblyName>
+    <!-- Solo idioma base: el programa descargable pesa menos -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <!-- Usa el mismo código del sistema de consola (modelos, SQLite, reportes), menos su Program.cs -->

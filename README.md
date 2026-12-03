@@ -51,6 +51,16 @@ Clases y encapsulación (`private set`), propiedades calculadas, `enum`, `List<T
 | `../SistemaPedidos.Web/` | Panel web: API (ASP.NET Core) + página (`wwwroot`) |
 | `../SistemaPedidos.Tests/` | Pruebas automáticas (xUnit) |
 
+## Descargar y probar (Windows)
+
+No hace falta instalar nada: en [Releases](https://github.com/JanezSersen07/sistema-pedidos-mateverso/releases/latest) está el panel web listo para usar.
+
+1. Descargá `PanelMateverso-...-windows.zip` y descomprimilo.
+2. Doble clic en **`Abrir-Demo.bat`**: se abre en el navegador con **datos inventados** para probarlo sin tocar nada real.
+3. Con **`Abrir-Panel.bat`** se usa con datos propios (la primera vez crea una base vacía en `Documentos\Mateverso`).
+
+El programa incluye .NET, así que no requiere instalarlo. Windows puede avisar que no está firmado: "Más información" → "Ejecutar de todas formas". Cada versión nueva se arma sola con GitHub Actions al subir una etiqueta (`v1.0.0`, `v1.1.0`...), después de correr las pruebas.
+
 ## Cómo probarlo
 
 1. Abrí `SistemaPedidos.slnx` en Visual Studio y ejecutá (F5).

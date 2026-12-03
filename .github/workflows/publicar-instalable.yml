@@ -1,0 +1,52 @@
+name: Publicar instalable
+
+# Cuando se sube una etiqueta de versión (por ejemplo v1.0.0), arma el programa para Windows
+# y lo deja descargable en la sección Releases del repositorio.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  instalable:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Correr las pruebas (si fallan, no se publica nada)
+        run: dotnet test SistemaPedidos.Tests/SistemaPedidos.Tests.csproj --verbosity minimal
+
+      - name: Armar el programa para Windows (no necesita instalar .NET)
+        run: >
+          dotnet publish SistemaPedidos.Web/SistemaPedidos.Web.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:DebugType=none -p:DebugSymbols=false
+          -o paquete/PanelMateverso
+
+      - name: Sumar los accesos directos y las instrucciones
+        run: |
+          cp instalable/Abrir-Panel.bat instalable/Abrir-Demo.bat instalable/LEEME.txt paquete/PanelMateverso/
+          # Windows espera saltos de línea CRLF en los .bat y el .txt
+          sed -i 's/$/\r/' paquete/PanelMateverso/*.bat paquete/PanelMateverso/LEEME.txt
+
+      - name: Comprimir
+        run: |
+          cd paquete
+          zip -qr "../PanelMateverso-${{ github.ref_name }}-windows.zip" PanelMateverso
+
+      - name: Crear el Release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          "PanelMateverso-${{ github.ref_name }}-windows.zip"
+          --title "Panel Mateverso ${{ github.ref_name }}"
+          --notes-file instalable/NOTAS-RELEASE.md

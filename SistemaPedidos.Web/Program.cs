@@ -6,21 +6,33 @@ using SistemaPedidos;
 string documentos = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
 string rutaBase = Path.Combine(documentos, "Mateverso", "mateverso.db");
 int puerto = 5080;
+bool demo = false;
+bool abrirNavegador = true;
 
-for (int i = 0; i < args.Length - 1; i++)
+for (int i = 0; i < args.Length; i++)
 {
-    if (args[i] == "--db") rutaBase = args[i + 1];
-    if (args[i] == "--puerto" && int.TryParse(args[i + 1], out int p)) puerto = p;
+    if (args[i] == "--demo") demo = true;
+    if (args[i] == "--sin-navegador") abrirNavegador = false;
+    if (i < args.Length - 1 && args[i] == "--db") rutaBase = args[i + 1];
+    if (i < args.Length - 1 && args[i] == "--puerto" && int.TryParse(args[i + 1], out int p)) puerto = p;
 }
 
-if (!File.Exists(rutaBase))
+// Modo demostración: base aparte (Documentos\Mateverso-Demo) con datos inventados.
+// No toca la base real.
+if (demo)
 {
-    Console.WriteLine("No encuentro la base de datos en: " + rutaBase);
-    Console.WriteLine("Abrí primero el sistema de consola una vez (crea y migra la base) y volvé a probar.");
-    return 1;
+    rutaBase = Path.Combine(documentos, "Mateverso-Demo", "mateverso.db");
+}
+
+// Primera vez: se crea una base vacía en vez de salir con un error
+bool baseNueva = !File.Exists(rutaBase);
+if (baseNueva)
+{
+    using (BaseDatos.Abrir(rutaBase)) { }
 }
 
 PanelServicio servicio = new PanelServicio(rutaBase);
+if (demo) DatosDemo.Sembrar(servicio);
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args });
 builder.WebHost.UseUrls("http://127.0.0.1:" + puerto);
@@ -133,11 +145,38 @@ app.MapGet("/api/exportar/{que}", (string que, int? orden) =>
 
 app.MapFallback("/api/{**ruta}", () => Results.Json(new { error = "Esa dirección de la API no existe." }, statusCode: 404));
 
-Console.WriteLine("Panel de Mateverso listo.");
+Console.WriteLine("Panel de Mateverso listo." + (demo ? " (MODO DEMOSTRACION: datos inventados)" : ""));
 Console.WriteLine("Datos:  " + rutaBase);
+if (baseNueva && !demo) Console.WriteLine("Es la primera vez: se creo una base vacia. Carga tus productos y ventas desde el panel.");
 Console.WriteLine("Abrilo: http://localhost:" + puerto);
-Console.WriteLine("Para cerrarlo: Ctrl+C. No lo uses a la vez con el sistema de consola.");
-app.Run();
+Console.WriteLine("Para cerrarlo: cerra esta ventana o apreta Ctrl+C.");
+
+if (abrirNavegador)
+{
+    // Abre el navegador cuando el panel ya está listo
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("http://localhost:" + puerto) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // Si no se puede abrir solo, alcanza con escribir la dirección en el navegador
+        }
+    });
+}
+
+try
+{
+    app.Run();
+}
+catch (IOException error)
+{
+    Console.WriteLine("No pude iniciar el panel en el puerto " + puerto + ": " + error.Message);
+    Console.WriteLine("Si ya lo tenes abierto en otra ventana, usalo desde http://localhost:" + puerto + " o cerra esa ventana.");
+    return 1;
+}
 return 0;
 
 public record CambioEstado(int Estado);

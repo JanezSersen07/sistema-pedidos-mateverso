@@ -1,0 +1,23 @@
+PANEL MATEVERSO - sistema de ventas
+===================================
+
+Como usarlo
+  1. Descomprimi esta carpeta donde quieras (por ejemplo, en el Escritorio).
+  2. Hace doble clic en "Abrir-Demo.bat" para probarlo con datos inventados,
+     o en "Abrir-Panel.bat" para usarlo con tus propios datos.
+  3. Se abre solo en tu navegador. Para cerrarlo, cerra la ventana negra.
+
+No hace falta instalar nada: .NET viene incluido en esta carpeta.
+
+Donde guarda los datos
+  - Abrir-Panel.bat:  Documentos\Mateverso\mateverso.db (se crea vacia la primera vez)
+  - Abrir-Demo.bat:   Documentos\Mateverso-Demo\mateverso.db (datos de ejemplo)
+  Son archivos aparte: la demo nunca toca tus datos. Para actualizar a una version nueva,
+  descargala y reemplaza esta carpeta: tus datos quedan en Documentos.
+
+Si Windows muestra "Windows protegio tu PC"
+  El programa no esta firmado digitalmente (la firma cuesta dinero). Hace clic en
+  "Mas informacion" y despues en "Ejecutar de todas formas". El codigo completo esta en
+  https://github.com/JanezSersen07/sistema-pedidos-mateverso para revisarlo.
+
+El panel solo funciona en tu computadora (localhost): nadie mas puede entrar.
